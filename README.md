@@ -2,9 +2,9 @@
 
 CUDA kernel source for **Unweight** — lossless compression of BF16 MLP weights for LLM inference on NVIDIA Hopper GPUs (H100, H200).
 
-This repository contains the encoding, decoding, transcoding, and reconstructive matmul kernels described in the technical report. All kernel launchers use C linkage (`extern "C"`) for integration from any language with a C FFI.
+This repository contains the encoding, decoding, transcoding, and reconstructive matmul kernels described in the technical report.
 
-**Technical report:** <!-- TODO: insert link -->
+**Technical report:** https://research.cloudflare.com/nikulin2026
 
 ## Overview
 
