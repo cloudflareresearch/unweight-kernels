@@ -3,9 +3,9 @@
 #include "common.cuh"
 
 __device__ u32 slice_prefix_sum_strided(u32 *metadata,
-                                                         usize start_tile,
-                                                         usize end_tile,
-                                                         usize field_offset)
+                                        usize start_tile,
+                                        usize end_tile,
+                                        usize field_offset)
 {
     u32 sum = 0;
 
@@ -20,10 +20,10 @@ __device__ u32 slice_prefix_sum_strided(u32 *metadata,
 }
 
 __device__ void apply_global_offset_strided(u32 *metadata,
-                                                             usize start_tile,
-                                                             usize end_tile,
-                                                             usize field_offset,
-                                                             u32 offset)
+                                            usize start_tile,
+                                            usize end_tile,
+                                            usize field_offset,
+                                            u32 offset)
 {
     for (usize tile = start_tile; tile < end_tile; tile++) {
         u32 *field = &metadata[tile * TILE_METADATA_SIZE_U32 + field_offset];
