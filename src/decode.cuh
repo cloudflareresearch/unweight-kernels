@@ -285,7 +285,7 @@ unweight_decode(
     usize total_rows,
     usize decoded_cols)
 {
-    __shared__ HuffmanDecodeEntry decode_table[DECODE_TABLE_SIZE];
+    extern __shared__ HuffmanDecodeEntry decode_table[];
 
     for (usize i = threadIdx.x; i < DECODE_TABLE_SIZE; i += blockDim.x) {
         decode_table[i] = decode_table_hbm[i];
@@ -330,8 +330,20 @@ static int launch_decode_tiles_variant(
     cudaStream_t stream)
 {
     auto td = UnweightTileDims::from_dims(rows, cols);
+    constexpr size_t smem_size = sizeof(HuffmanDecodeEntry) * DECODE_TABLE_SIZE;
 
-    unweight_decode<FULL_DECODE, DECODE_TABLE_SIZE><<<grid_x, MAX_THREADS_PER_BLOCK, 0, stream>>>(
+    if constexpr (smem_size > 48u * 1024u) {
+        cudaError_t err = cudaFuncSetAttribute(
+            unweight_decode<FULL_DECODE, DECODE_TABLE_SIZE>,
+            cudaFuncAttributeMaxDynamicSharedMemorySize,
+            static_cast<int>(smem_size));
+
+        if (err != cudaSuccess) {
+            return (int)err;
+        }
+    }
+
+    unweight_decode<FULL_DECODE, DECODE_TABLE_SIZE><<<grid_x, MAX_THREADS_PER_BLOCK, smem_size, stream>>>(
         sm_packed,
         output,
         row_offsets,
